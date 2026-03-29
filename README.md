@@ -12,7 +12,7 @@ TypeScript + NestJS 기반의 **backend quick-start template**이다.
 
 이 서버는 다음 개념을 관리한다.
 
-- **Member** : 서비스를 사용하는 사용자
+- **User** : 서비스를 사용하는 사용자
 - **Project** : 사용자가 생성한 프로젝트
 - **Chore** : 특정 프로젝트에서 특정 날짜에 해야 하는 일 수행 여부
 
@@ -31,7 +31,7 @@ TypeScript + NestJS 기반의 **backend quick-start template**이다.
 ## 개념
 
 ```
-Member
+User
   └ Project
         └ Chore (date unique per project)
 ```
@@ -45,7 +45,7 @@ Mermaid ER diagram
 ```mermaid
 erDiagram
 
-MEMBER {
+USER {
   uuid id PK
   string email
   string name
@@ -54,7 +54,7 @@ MEMBER {
 
 PROJECT {
   uuid id PK
-  uuid member_id FK
+  uuid user_id FK
   string title
   timestamp created_at
 }
@@ -67,7 +67,7 @@ CHORE {
   timestamp created_at
 }
 
-MEMBER ||--o{ PROJECT : owns
+USER ||--o{ PROJECT : owns
 PROJECT ||--o{ CHORE : has
 ```
 
@@ -100,7 +100,7 @@ request
 
 ```json
 {
-  "memberId": "uuid",
+  "userId": "uuid",
   "title": "Workout Plan"
 }
 ```
@@ -110,7 +110,7 @@ response
 ```json
 {
   "id": "uuid",
-  "memberId": "uuid",
+  "userId": "uuid",
   "title": "Workout Plan"
 }
 ```
@@ -139,10 +139,10 @@ validation
 
 ---
 
-## Get Projects by Member
+## Get Projects by User
 
 ```
-GET /members/:memberId/projects
+GET /users/:userId/projects
 ```
 
 response
@@ -186,9 +186,9 @@ common
   exceptions
   logger
 
-members
-  member.entity.ts
-  member.repository.ts
+users
+  user.entity.ts
+  user.repository.ts
 
 projects
   project.controller.ts
@@ -233,7 +233,7 @@ describe("ProjectService", () => {
     const service = new ProjectService(repo as any)
 
     const project = await service.createProject({
-      memberId: "m1",
+      userId: "m1",
       title: "fitness",
     })
 
@@ -281,7 +281,7 @@ describe("POST /projects", () => {
     const res = await request(app)
       .post("/projects")
       .send({
-        memberId: "m1",
+        userId: "m1",
         title: "study"
       })
 
@@ -372,7 +372,7 @@ GET /chores
 ```
 ProjectNotFoundError
 DuplicateChoreError
-MemberNotFoundError
+UserNotFoundError
 ```
 
 ---
